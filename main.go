@@ -11,8 +11,9 @@ type menu struct {
 	durasi int
 }
 
-func order(timer *int, menu *string, sm *sync.Mutex) {
+func order(timer *int, menu *string, sm *sync.Mutex, wg *sync.WaitGroup) {
 	defer sm.Unlock()
+	defer wg.Done()
 	
 	for progres := range *timer{
 		fmt.Printf("Menu %s Process dalam (%d) Detik\n", *menu, *timer - progres)
@@ -24,7 +25,7 @@ func order(timer *int, menu *string, sm *sync.Mutex) {
 }
 
 func main() {
-	// wg := sync.WaitGroup{}
+	wg := sync.WaitGroup{}
 	// ch := make(chan string)
 	sm := sync.Mutex{}
 
@@ -51,10 +52,11 @@ func main() {
 		},
 	}
 	defer sm.Lock()
-
+	wg.Add(len(menu))
 	for _, men := range menu{	
 		sm.Lock()
-		go order(&men.durasi, &men.menu, &sm)
+		go order(&men.durasi, &men.menu, &sm, &wg)
 	}
+	wg.Wait()
 
 }
