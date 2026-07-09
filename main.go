@@ -1,6 +1,7 @@
 package main
 
 import (
+	"channel/feature"
 	"fmt"
 	"sync"
 	"time"
@@ -25,6 +26,10 @@ func order(timer *int, menu *string, sm *sync.Mutex, wg *sync.WaitGroup) {
 }
 
 func main() {
+	feature.CallClear()
+	fmt.Println("Mulai Pesanan: ")
+	time.Sleep(time.Second)
+
 	wg := sync.WaitGroup{}
 	// ch := make(chan string)
 	sm := sync.Mutex{}
